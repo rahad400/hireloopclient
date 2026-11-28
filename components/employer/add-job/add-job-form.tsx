@@ -75,6 +75,10 @@ export function AddJobForm() {
         cause instanceof Error ? cause.message : "Could not publish job."
 
       setIsSaving(false)
+      if(message === "FREE_LIMIT_REACHED"){
+        router.push('/payments/employer')
+        return
+      }
       setErrorMessage(message)
       toast.error("Could not publish job", { description: message })
     }

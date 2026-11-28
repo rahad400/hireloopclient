@@ -2,10 +2,12 @@ import type {
   EmployerJob,
   JobFormValues,
 } from "@/components/employer/manage-jobs/ts/employer-job"
-
+import type { InsertOneResult } from "mongodb"
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8000"
 // employer jobs post
-export async function createJobs(data: JobFormValues): Promise<void> {
+export async function createJobs(
+  data: JobFormValues
+): Promise<InsertOneResult> {
   const response = await fetch(`${BASE_URL}/jobs`, {
     method: "POST",
     credentials: "include",
@@ -15,16 +17,19 @@ export async function createJobs(data: JobFormValues): Promise<void> {
     body: JSON.stringify(data),
   })
 
+  const result = await response.json()
+  if (result.error === "FREE_LIMIT_REACHED") {
+    throw new Error("FREE_LIMIT_REACHED")
+  }
+
   if (!response.ok) {
     throw new Error(
       `Could not publish job (${response.status} ${response.statusText}).`
     )
   }
 
-  return await response.json()
+  return result
 }
-
-
 
 export async function deleteJobs(id: string): Promise<void> {
   const response = await fetch(`${BASE_URL}/jobs/${encodeURIComponent(id)}`, {

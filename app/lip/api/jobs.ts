@@ -20,7 +20,7 @@ export default async function getJobs(query = ""): Promise<EmployerJob[]> {
 
 // employer manage jobs
 export const getMyJobs = async (query = "") => {
-  const res = await fetch(`${BASE_URL}/my-job/${query}`, {
+  const res = await fetch(`${BASE_URL}/my-jobs?${query}`, {
     method: "GET",
     credentials: "include",
     cache: "no-store",
