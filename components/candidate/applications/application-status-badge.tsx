@@ -1,11 +1,16 @@
 import { cn } from "cn"
 
 /**
- * Status pill colors from the Figma table: Applied (neutral), Review (amber),
- * Shortlisted (blue), Rejected (red) and Offered (green).
+ * Status pill colors for the application statuses used by the dashboard.
+ * Old labels stay supported, and the new dropdown labels get clear colors.
  */
 const statusStyles: Record<string, { background: string; text: string; dot: string }> = {
   Applied: {
+    background: "bg-[#a1a4aa]/[0.14]",
+    text: "text-[#a0a0ab]",
+    dot: "bg-[#a0a0ab]",
+  },
+  applied: {
     background: "bg-[#a1a4aa]/[0.14]",
     text: "text-[#a0a0ab]",
     dot: "bg-[#a0a0ab]",
@@ -19,6 +24,16 @@ const statusStyles: Record<string, { background: string; text: string; dot: stri
     background: "bg-[#f59e0b]/[0.14]",
     text: "text-[#f59e0b]",
     dot: "bg-[#f59e0b]",
+  },
+  Reviewing: {
+    background: "bg-[#f59e0b]/[0.14]",
+    text: "text-[#f59e0b]",
+    dot: "bg-[#f59e0b]",
+  },
+  Interview: {
+    background: "bg-[#60a5fa]/[0.14]",
+    text: "text-[#60a5fa]",
+    dot: "bg-[#60a5fa]",
   },
   Shortlisted: {
     background: "bg-[#60a5fa]/[0.14]",
@@ -35,6 +50,11 @@ const statusStyles: Record<string, { background: string; text: string; dot: stri
     text: "text-[#22c55e]",
     dot: "bg-[#22c55e]",
   },
+  Selected: {
+    background: "bg-[#a78bfa]/[0.14]",
+    text: "text-[#a78bfa]",
+    dot: "bg-[#a78bfa]",
+  },
   Archived: {
     background: "bg-white/[0.06]",
     text: "text-[#8b8b95]",
@@ -44,11 +64,11 @@ const statusStyles: Record<string, { background: string; text: string; dot: stri
 
 /** Small status pill used in both the table and the mobile cards. */
 export function ApplicationStatusBadge({
-  status = "Applied",
+  status = "applied",
 }: {
   status?: string
 }) {
-  const tone = statusStyles[status] ?? statusStyles.Applied
+  const tone = statusStyles[status] ?? statusStyles.applied
 
   return (
     <span

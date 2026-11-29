@@ -99,20 +99,22 @@ export const hasUserAppliedToJob = async (userId: string, jobId: string) => {
   )
 }
 
-/** The five statuses an employer can choose in the table. */
+/** The statuses an employer can choose in the table. */
 export type ApplicationStatus =
-  | "Applied"
-  | "Under Review"
-  | "Shortlisted"
-  | "Rejected"
+  |  "Applied"
+  | "Reviewing"
+  | "Interview"
   | "Offered"
+  |  "Selected"
+  | "Rejected"
 
 export const applicationStatuses: ApplicationStatus[] = [
   "Applied",
-  "Under Review",
-  "Shortlisted",
-  "Rejected",
+  "Reviewing",
+  "Interview",
   "Offered",
+  "Selected",
+  "Rejected",
 ]
 
 /** Load the applicants for one job. */
@@ -141,7 +143,7 @@ export const updateApplicationStatus = async (
   status: ApplicationStatus
 ): Promise<CandidateApplication> => {
   const res = await fetch(
-    `${BASE_URL}/employer/applications/${encodeURIComponent(id)}`,
+    `${BASE_URL}/application/${encodeURIComponent(id)}/status`,
     {
       method: "PATCH",
       headers: { "content-type": "application/json" },

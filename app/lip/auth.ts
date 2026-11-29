@@ -1,6 +1,7 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { betterAuth } from "better-auth"
 import { MongoClient } from "mongodb"
+import { admin } from "better-auth/plugins"
 
 const client = new MongoClient(process.env.MONGO_CIENT as string)
 const db = client.db("hire-client")
@@ -25,6 +26,9 @@ export const auth = betterAuth({
     },
   },
 
+  plugins:[
+    admin()
+  ],
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
