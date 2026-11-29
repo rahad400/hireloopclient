@@ -16,7 +16,7 @@ export async function POST() {
       line_items: [
         {
           // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-          price: "price_1UgrpK0ZSm2ilvYLgBNdItDZ",
+          price: "price_1Uh6D6P9Wr3pYXYbUExhWFok",
           quantity: 1,
         },
       ],
@@ -27,7 +27,7 @@ export async function POST() {
         user_name: userSession?.user.name ?? "",
         purpose: "employer_premium",
       },
-      success_url: `${origin}/payments/success?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/payments/employer/success?session_id={CHECKOUT_SESSION_ID}`,
       // Provide a name (for example, hosted_web_0001) to label this Checkout integration and measure its conversion independently
       integration_identifier: "hire_loop_01",
     })
