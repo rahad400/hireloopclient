@@ -1,6 +1,6 @@
 "use client"
 
-import { Copy, Eye, MoreVertical, Pencil, Trash2 } from "lucide-react"
+import { Copy, Eye, MoreVertical, Pencil, Users } from "lucide-react"
 import Link from "next/link"
 
 import {
@@ -35,6 +35,14 @@ export function ManageJobActions({
 }: ManageJobActionsProps) {
   return (
     <div className="flex items-center justify-end gap-1">
+      <Link
+        href={`/employer/jobs/new/${encodeURIComponent(job._id)}/applications`}
+        className={updateButtonClassName}
+      >
+        <Users aria-hidden="true" className="size-3" />
+        Applications
+      </Link>
+
       <button
         type="button"
         onClick={() => onEdit(job)}

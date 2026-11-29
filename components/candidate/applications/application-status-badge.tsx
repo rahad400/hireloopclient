@@ -15,6 +15,11 @@ const statusStyles: Record<string, { background: string; text: string; dot: stri
     text: "text-[#f59e0b]",
     dot: "bg-[#f59e0b]",
   },
+  "Under Review": {
+    background: "bg-[#f59e0b]/[0.14]",
+    text: "text-[#f59e0b]",
+    dot: "bg-[#f59e0b]",
+  },
   Shortlisted: {
     background: "bg-[#60a5fa]/[0.14]",
     text: "text-[#60a5fa]",

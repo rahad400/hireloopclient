@@ -98,3 +98,62 @@ export const hasUserAppliedToJob = async (userId: string, jobId: string) => {
       application.userId === userId && application.jobId === jobId
   )
 }
+
+/** The five statuses an employer can choose in the table. */
+export type ApplicationStatus =
+  | "Applied"
+  | "Under Review"
+  | "Shortlisted"
+  | "Rejected"
+  | "Offered"
+
+export const applicationStatuses: ApplicationStatus[] = [
+  "Applied",
+  "Under Review",
+  "Shortlisted",
+  "Rejected",
+  "Offered",
+]
+
+/** Load the applicants for one job. */
+export const getEmployerApplications = async (
+  jobId: string
+): Promise<CandidateApplication[]> => {
+  const res = await fetch(
+    `${BASE_URL}/employer/applications?jobId=${encodeURIComponent(jobId)}`,
+    {
+      method: "GET",
+      cache: "no-store",
+      credentials: "include",
+    }
+  )
+
+  if (!res.ok) {
+    throw new Error("Could not load applications")
+  }
+
+  return res.json()
+}
+
+/** Save the new status for one applicant. */
+export const updateApplicationStatus = async (
+  id: string,
+  status: ApplicationStatus
+): Promise<CandidateApplication> => {
+  const res = await fetch(
+    `${BASE_URL}/employer/applications/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ status }),
+    }
+  )
+
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as ErrorResponse | null
+    throw new Error(body?.error ?? "Could not update status")
+  }
+
+  return res.json()
+}

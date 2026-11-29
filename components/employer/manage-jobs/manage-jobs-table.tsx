@@ -1,4 +1,5 @@
 import { MapPin, Users } from "lucide-react"
+import Link from "next/link"
 
 import { JobCategoryIcon } from "@/components/employer/manage-jobs/job-category-icon"
 import { ManageJobActions } from "@/components/employer/manage-jobs/manage-job-actions"
@@ -139,7 +140,10 @@ export function ManageJobsTable({
                 <TableCell
                   className={cn(tableCellClassName, "whitespace-nowrap")}
                 >
-                  <div className="flex items-center gap-2">
+                  <Link
+                    href={`/employer/jobs/new/${encodeURIComponent(job._id)}/applications`}
+                    className="inline-flex items-center gap-2 transition-colors hover:text-brand-strong"
+                  >
                     <Users
                       aria-hidden="true"
                       className="size-3.5 text-[#a0a0ab]"
@@ -150,7 +154,7 @@ export function ManageJobsTable({
                     <span className="text-[11px] text-[#8b8b95]">
                       Candidates
                     </span>
-                  </div>
+                  </Link>
                 </TableCell>
 
                 <TableCell className={tableCellClassName}>
