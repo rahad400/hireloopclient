@@ -1,4 +1,3 @@
-
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8000"
 
 export type AdminUser = {
@@ -26,12 +25,7 @@ export const getAdminUser = async (): Promise<AdminUser[]> => {
   return res.json()
 }
 
-
-
-export const banUser = async (
-  userId: string,
-  banReason: string,
-) => {
+export const banUser = async (userId: string, banReason: string) => {
   const res = await fetch(`${BASE_URL}/admin/users/${userId}/ban`, {
     method: "POST",
     headers: {
@@ -41,11 +35,13 @@ export const banUser = async (
     body: JSON.stringify({ banReason }),
   })
 
+  const data = await res.json()
+
   if (!res.ok) {
-    throw new Error("Could not ban user")
+    throw new Error(data.error || "Could not ban user")
   }
 
-  return res.json()
+  return data
 }
 
 export const unbanUser = async (userId: string) => {
@@ -54,9 +50,11 @@ export const unbanUser = async (userId: string) => {
     credentials: "include",
   })
 
+  const data = await res.json()
+
   if (!res.ok) {
-    throw new Error("Could not unban user")
+    throw new Error(data.error || "Could not unban user")
   }
 
-  return res.json()
+  return data
 }

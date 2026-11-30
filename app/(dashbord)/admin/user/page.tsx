@@ -35,6 +35,7 @@ import {
 } from "@/components/employer/manage-jobs/ts/manage-jobs-styles"
 import { cn } from "cn"
 import { getAdminUser } from "@/app/lip/api/admin"
+import { handleUserStatus } from "./action"
 
 type UserRole = "Candidate" | "Employer" | "Admin"
 type UserStatus = "Active" | "Suspended"
@@ -92,6 +93,7 @@ const ManageUserPage = () => {
   const [user, setUser] = useState<ManageUser[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
 
   const filteredUsers = user.filter((user) => {
     const text = `${user.name} ${user.email}`.toLowerCase()
@@ -100,6 +102,30 @@ const ManageUserPage = () => {
 
     return matchesSearch && matchesRole
   })
+  // hendale update status
+  const updateUserStatus = async (selectedUser: ManageUser) => {
+    console.log("Ban button clicked:", selectedUser)
+    try {
+      setUpdatingUserId(selectedUser.id)
+
+      const newStatus = await handleUserStatus(
+        selectedUser.id,
+        selectedUser.status
+      )
+      console.log(newStatus)
+      setUser((previousUsers) =>
+        previousUsers.map((previousUser) =>
+          previousUser.id === selectedUser.id
+            ? { ...previousUser, status: newStatus }
+            : previousUser
+        )
+      )
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Something went wrong")
+    } finally {
+      setUpdatingUserId(null)
+    }
+  }
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -468,13 +494,24 @@ const ManageUserPage = () => {
                           <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
                             Manage Roles
                           </DropdownMenuItem>
+                         
                           <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
                             {user.role === "Candidate"
                               ? "Make Employer"
                               : "Make Candidate"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                            {user.status === "Active" ? "Suspend" : "Activate"}
+                          <DropdownMenuItem
+                            disabled={updatingUserId === user.id}
+
+                            onClick={() => updateUserStatus(user)}
+
+                            className="focus:bg-[#2a2a31] focus:text-white"
+                          >
+                            {updatingUserId === user.id
+                              ? "Updating..."
+                              : user.status === "Active"
+                                ? "Suspend"
+                                : "Active"}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
