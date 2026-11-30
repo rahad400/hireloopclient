@@ -25,3 +25,38 @@ export const getAdminUser = async (): Promise<AdminUser[]> => {
 
   return res.json()
 }
+
+
+
+export const banUser = async (
+  userId: string,
+  banReason: string,
+) => {
+  const res = await fetch(`${BASE_URL}/admin/users/${userId}/ban`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ banReason }),
+  })
+
+  if (!res.ok) {
+    throw new Error("Could not ban user")
+  }
+
+  return res.json()
+}
+
+export const unbanUser = async (userId: string) => {
+  const res = await fetch(`${BASE_URL}/admin/users/${userId}/unban`, {
+    method: "POST",
+    credentials: "include",
+  })
+
+  if (!res.ok) {
+    throw new Error("Could not unban user")
+  }
+
+  return res.json()
+}
