@@ -11,9 +11,9 @@ import {
   UserCheck,
   Users,
   UserX,
-  X
+  X,
 } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -34,8 +34,9 @@ import {
   toolbarSelectClassName,
 } from "@/components/employer/manage-jobs/ts/manage-jobs-styles"
 import { cn } from "cn"
+import { getAdminUser } from "@/app/lip/api/admin"
 
-type UserRole = "Seeker" | "Employer" | "Admin"
+type UserRole = "Candidate" | "Employer" | "Admin"
 type UserStatus = "Active" | "Suspended"
 
 type ManageUser = {
@@ -45,106 +46,13 @@ type ManageUser = {
   role: UserRole
   status: UserStatus
   joined: string
+  createdAt: string
 }
 
 /** Static rows used only to display the Figma User Management design. */
-const mockUsers: ManageUser[] = [
-  {
-    id: "1",
-    name: "Jordan Davis",
-    email: "jordan.davis@example.com",
-    role: "Seeker",
-    status: "Active",
-    joined: "Oct 12, 2023",
-  },
-  {
-    id: "2",
-    name: "Elena Rodriguez",
-    email: "elena.r@example.com",
-    role: "Employer",
-    status: "Active",
-    joined: "Oct 10, 2023",
-  },
-  {
-    id: "3",
-    name: "Michael Chen",
-    email: "michael.chen@example.com",
-    role: "Seeker",
-    status: "Active",
-    joined: "Sep 28, 2023",
-  },
-  {
-    id: "4",
-    name: "Sarah Jenkins",
-    email: "sarah.jenkins@example.com",
-    role: "Employer",
-    status: "Suspended",
-    joined: "Sep 15, 2023",
-  },
-  {
-    id: "5",
-    name: "David Okafor",
-    email: "david.okafor@example.com",
-    role: "Seeker",
-    status: "Active",
-    joined: "Sep 2, 2023",
-  },
-  {
-    id: "6",
-    name: "Aisha Patel",
-    email: "aisha.patel@example.com",
-    role: "Employer",
-    status: "Active",
-    joined: "Aug 20, 2023",
-  },
-  {
-    id: "7",
-    name: "Lucas Brennan",
-    email: "lucas.brennan@example.com",
-    role: "Seeker",
-    status: "Suspended",
-    joined: "Aug 8, 2023",
-  },
-  {
-    id: "8",
-    name: "Priya Sharma",
-    email: "priya.sharma@example.com",
-    role: "Admin",
-    status: "Active",
-    joined: "Jul 25, 2023",
-  },
-]
 
-const stats = [
-  {
-    label: "Total Users",
-    value: "12,480",
-    note: "vs last month",
-    icon: Users,
-    noteClassName: "text-[#22c55e]",
-  },
-  {
-    label: "Total Active Users",
-    value: "11,204",
-    note: "of total",
-    icon: UserCheck,
-  },
-  {
-    label: "New Signups (24h)",
-    value: "38",
-    note: "Recruiter Growth",
-    icon: ShieldCheck,
-  },
-  {
-    label: "Suspended Accounts",
-    value: "12",
-    note: "High demand",
-    icon: UserX,
-  },
-]
-
-const roleOptions = ["All Roles", "Seeker", "Employer", "Admin"]
-const modalRoles: UserRole[] = ["Seeker", "Employer", "Admin"]
+const roleOptions = ["All Roles", "Candidate", "Employer", "Admin"]
+const modalRoles: UserRole[] = ["Candidate", "Employer", "Admin"]
 const pageSize = 5
 
 /** First two initials for the avatar fallback. */
@@ -180,9 +88,12 @@ const ManageUserPage = () => {
   const [role, setRole] = useState("All Roles")
   const [page, setPage] = useState(1)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedRole, setSelectedRole] = useState<UserRole>("Seeker")
+  const [selectedRole, setSelectedRole] = useState<UserRole>("Candidate")
+  const [user, setUser] = useState<ManageUser[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const filteredUsers = mockUsers.filter((user) => {
+  const filteredUsers = user.filter((user) => {
     const text = `${user.name} ${user.email}`.toLowerCase()
     const matchesSearch = text.includes(search.trim().toLowerCase())
     const matchesRole = role === "All Roles" || user.role === role
@@ -190,6 +101,88 @@ const ManageUserPage = () => {
     return matchesSearch && matchesRole
   })
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        setIsLoading(true)
+        setError(null)
+        const data = await getAdminUser()
+        // console.log('getAdminUser data',data)
+        const formattedUser: ManageUser[] = data.map((user) => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role:
+            user.role === "candidate"
+              ? "Candidate"
+              : user.role === "employer"
+                ? "Employer"
+                : "Admin",
+
+          status: user.banned ? "Suspended" : "Active",
+          joined: new Date(user.createdAt).toLocaleDateString(),
+          createdAt: user.createdAt,
+        }))
+        setUser(formattedUser)
+      } catch (error) {
+        setError(
+          error instanceof Error ? error.message : "Something went wrong"
+        )
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchUser()
+  }, [])
+
+  // total user
+  const totalUser = user.length
+  // total active user
+  const activeUser = user.filter((a) => a.status === "Active").length
+  // totoal suspend user
+  const suspendUser = user.filter((s) => s.status === "Suspended").length
+  // New Signups (24h)
+  const now = Date.now()
+  const last24Hours = now - 24 * 60 * 60 * 1000
+  const newSign = user.filter((item) => {
+    const createdAt = new Date(item.createdAt).getTime()
+    return createdAt >= last24Hours && createdAt <= now
+  }).length
+  const stats = [
+    {
+      label: "Total Users",
+      value: totalUser.toLocaleString(),
+      note: "vs last month",
+      icon: Users,
+      noteClassName: "text-[#22c55e]",
+    },
+    {
+      label: "Total Active Users",
+      value: activeUser.toLocaleString(),
+      note: "of total",
+      icon: UserCheck,
+    },
+    {
+      label: "New Signups (24h)",
+      value: newSign.toLocaleString(),
+      note: "Recruiter Growth",
+      icon: ShieldCheck,
+    },
+    {
+      label: "Suspended Accounts",
+      value: suspendUser.toLocaleString(),
+      note: "High demand",
+      icon: UserX,
+    },
+  ]
+
+  if (isLoading) {
+    return <p>Loading users...</p>
+  }
+
+  if (error) {
+    return <p>{error}</p>
+  }
   const pageCount = Math.max(1, Math.ceil(filteredUsers.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const start = (currentPage - 1) * pageSize
@@ -324,8 +317,9 @@ const ManageUserPage = () => {
           </div>
 
           <p className="text-xs text-ink-muted lg:shrink-0">
-            Showing <span className="font-medium text-ink">{filteredUsers.length}</span>{" "}
-            of {mockUsers.length} users
+            Showing{" "}
+            <span className="font-medium text-ink">{filteredUsers.length}</span>{" "}
+            of {user.length} users
           </p>
         </section>
 
@@ -355,7 +349,13 @@ const ManageUserPage = () => {
             </thead>
 
             <tbody>
-              {visibleUsers.map((user) => (
+              {visibleUsers.length === 0 ? (
+  <tr>
+    <td colSpan={6} className="py-12 text-center text-[#a0a0ab]">
+      No users found.
+    </td>
+  </tr>
+):(visibleUsers.map((user) => (
                 <tr
                   key={user.id}
                   className="h-16 border-white/[0.06] transition-colors hover:bg-white/[0.02]"
@@ -399,7 +399,10 @@ const ManageUserPage = () => {
                     >
                       <span
                         aria-hidden="true"
-                        className={cn("size-1.5 rounded-full", statusDotClassName(user.status))}
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          statusDotClassName(user.status)
+                        )}
                       />
                       {user.status}
                     </span>
@@ -431,7 +434,9 @@ const ManageUserPage = () => {
                           Manage Roles
                         </DropdownMenuItem>
                         <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                          {user.role === "Seeker" ? "Make Recruiter" : "Make Seeker"}
+                          {user.role === "Candidate"
+                            ? "Make Employer"
+                            : "Make Candidate"}
                         </DropdownMenuItem>
                         <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
                           {user.status === "Active" ? "Suspend" : "Activate"}
@@ -440,14 +445,15 @@ const ManageUserPage = () => {
                     </DropdownMenu>
                   </td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#1a1a1f] px-6 py-4">
           <p className="text-[12px] text-[#a0a0ab]">
-            Showing {start + 1}-{Math.min(start + pageSize, filteredUsers.length)} of{" "}
+            Showing {start + 1}-
+            {Math.min(start + pageSize, filteredUsers.length)} of{" "}
             {filteredUsers.length} users
           </p>
 
@@ -457,7 +463,7 @@ const ManageUserPage = () => {
               aria-label="Previous page"
               disabled={currentPage === 1}
               onClick={() => setPage(currentPage - 1)}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
             </button>
@@ -485,7 +491,7 @@ const ManageUserPage = () => {
               aria-label="Next page"
               disabled={currentPage === pageCount}
               onClick={() => setPage(currentPage + 1)}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight aria-hidden="true" className="size-4" />
             </button>
@@ -540,7 +546,10 @@ const ManageUserPage = () => {
                 >
                   {option}
                   {selectedRole === option && (
-                    <ShieldCheck aria-hidden="true" className="size-4 text-brand-strong" />
+                    <ShieldCheck
+                      aria-hidden="true"
+                      className="size-4 text-brand-strong"
+                    />
                   )}
                 </button>
               ))}
