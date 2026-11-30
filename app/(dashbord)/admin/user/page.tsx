@@ -188,15 +188,45 @@ const ManageUserPage = () => {
   const start = (currentPage - 1) * pageSize
   const visibleUsers = filteredUsers.slice(start, start + pageSize)
   const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
-
+  // search bar
   function handleSearch(value: string) {
     setSearch(value)
     setPage(1)
   }
-
+  // handle role
   function handleRole(value: string) {
     setRole(value)
     setPage(1)
+  }
+  // handle CSV dawload
+
+  function handleExport() {
+    const csvData = filteredUsers.map((csv) => ({
+      name: csv.name,
+      email: csv.email,
+      role: csv.role,
+      status: csv.status,
+      Joined: csv.joined,
+    }))
+    const headers = Object.keys(csvData[0]).join(",")
+    const rows = csvData.map((item) => Object.values(item).join(","))
+    const csvContent = [headers, ...rows].join("\n")
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;",
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "admin-users.csv"
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    URL.revokeObjectURL(url)
+
+    if (user.length === 0) {
+      return
+    }
   }
 
   return (
@@ -211,10 +241,11 @@ const ManageUserPage = () => {
               Review, filter, and manage platform access for all users.
             </p>
           </div>
-
+          {/* Export List dawnload buttom  */}
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              onClick={() => handleExport()}
               className={cn(
                 secondaryButtonClassName,
                 "inline-flex h-10 items-center justify-center"
@@ -350,102 +381,107 @@ const ManageUserPage = () => {
 
             <tbody>
               {visibleUsers.length === 0 ? (
-  <tr>
-    <td colSpan={6} className="py-12 text-center text-[#a0a0ab]">
-      No users found.
-    </td>
-  </tr>
-):(visibleUsers.map((user) => (
-                <tr
-                  key={user.id}
-                  className="h-16 border-white/[0.06] transition-colors hover:bg-white/[0.02]"
-                >
-                  <td className={tableCellClassName}>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar className="size-9 shrink-0">
-                        <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
-                          {initialsOf(user.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="truncate font-medium text-[#ededef]">
-                        {user.name}
-                      </span>
-                    </div>
-                  </td>
-
-                  <td className={tableCellClassName}>
-                    <span className="block max-w-[260px] truncate text-[12px] text-[#a0a0ab]">
-                      {user.email}
-                    </span>
-                  </td>
-
-                  <td className={tableCellClassName}>
-                    <span
-                      className={cn(
-                        "inline-flex rounded-md px-2.5 py-1 text-[11px] font-medium",
-                        roleClassName(user.role)
-                      )}
-                    >
-                      {user.role}
-                    </span>
-                  </td>
-
-                  <td className={tableCellClassName}>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium",
-                        statusClassName(user.status)
-                      )}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          statusDotClassName(user.status)
-                        )}
-                      />
-                      {user.status}
-                    </span>
-                  </td>
-
-                  <td
-                    className={cn(
-                      tableCellClassName,
-                      "text-[12px] whitespace-nowrap text-[#a0a0ab]"
-                    )}
-                  >
-                    {user.joined}
-                  </td>
-
-                  <td className={cn(tableCellClassName, "text-right")}>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        className={iconButtonClassName}
-                        aria-label={`Actions for ${user.name}`}
-                      >
-                        <MoreHorizontal aria-hidden="true" className="size-4" />
-                      </DropdownMenuTrigger>
-
-                      <DropdownMenuContent
-                        align="end"
-                        className="border border-white/[0.08] bg-[#1e1e21] text-[#ededef] shadow-2xl"
-                      >
-                        <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                          Manage Roles
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                          {user.role === "Candidate"
-                            ? "Make Employer"
-                            : "Make Candidate"}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                          {user.status === "Active" ? "Suspend" : "Activate"}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-[#a0a0ab]">
+                    No users found.
                   </td>
                 </tr>
-              )))}
+              ) : (
+                visibleUsers.map((user) => (
+                  <tr
+                    key={user.id}
+                    className="h-16 border-white/[0.06] transition-colors hover:bg-white/[0.02]"
+                  >
+                    <td className={tableCellClassName}>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar className="size-9 shrink-0">
+                          <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
+                            {initialsOf(user.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="truncate font-medium text-[#ededef]">
+                          {user.name}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className={tableCellClassName}>
+                      <span className="block max-w-[260px] truncate text-[12px] text-[#a0a0ab]">
+                        {user.email}
+                      </span>
+                    </td>
+
+                    <td className={tableCellClassName}>
+                      <span
+                        className={cn(
+                          "inline-flex rounded-md px-2.5 py-1 text-[11px] font-medium",
+                          roleClassName(user.role)
+                        )}
+                      >
+                        {user.role}
+                      </span>
+                    </td>
+
+                    <td className={tableCellClassName}>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium",
+                          statusClassName(user.status)
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            statusDotClassName(user.status)
+                          )}
+                        />
+                        {user.status}
+                      </span>
+                    </td>
+
+                    <td
+                      className={cn(
+                        tableCellClassName,
+                        "text-[12px] whitespace-nowrap text-[#a0a0ab]"
+                      )}
+                    >
+                      {user.joined}
+                    </td>
+
+                    <td className={cn(tableCellClassName, "text-right")}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          className={iconButtonClassName}
+                          aria-label={`Actions for ${user.name}`}
+                        >
+                          <MoreHorizontal
+                            aria-hidden="true"
+                            className="size-4"
+                          />
+                        </DropdownMenuTrigger>
+
+                        <DropdownMenuContent
+                          align="end"
+                          className="border border-white/[0.08] bg-[#1e1e21] text-[#ededef] shadow-2xl"
+                        >
+                          <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
+                            Manage Roles
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
+                            {user.role === "Candidate"
+                              ? "Make Employer"
+                              : "Make Candidate"}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
+                            {user.status === "Active" ? "Suspend" : "Activate"}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
