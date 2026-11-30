@@ -2,7 +2,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { betterAuth } from "better-auth"
 import { MongoClient } from "mongodb"
 import { admin } from "better-auth/plugins"
-
+import { ac, roles } from "@/app/lip/permissions"
 const client = new MongoClient(process.env.MONGO_CIENT as string)
 const db = client.db("hire-client")
 
@@ -15,19 +15,12 @@ export const auth = betterAuth({
     enabled: true,
   },
 
-  user: {
-    additionalFields: {
-      role: {
-        type: ['candidate|employer|admin'],
-        required: false,
-        defaultValue: "candidate",
-        input: true,
-      },
-    },
-  },
-
-  plugins:[
-    admin()
+  plugins: [
+    admin({
+      ac,
+      roles,
+      defaultRole: "candidate",
+    }),
   ],
   socialProviders: {
     google: {
