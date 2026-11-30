@@ -35,7 +35,7 @@ import {
 } from "@/components/employer/manage-jobs/ts/manage-jobs-styles"
 import { cn } from "cn"
 import { getAdminUser } from "@/app/lip/api/admin"
-import { handleUserStatus } from "./action"
+import { handleUserRole, handleUserStatus } from "./action"
 
 type UserRole = "Candidate" | "Employer" | "Admin"
 type UserStatus = "Active" | "Suspended"
@@ -102,9 +102,10 @@ const ManageUserPage = () => {
 
     return matchesSearch && matchesRole
   })
+
   // hendale update status
   const updateUserStatus = async (selectedUser: ManageUser) => {
-    console.log("Ban button clicked:", selectedUser)
+    // console.log("Ban button clicked:", selectedUser)
     try {
       setUpdatingUserId(selectedUser.id)
 
@@ -126,7 +127,28 @@ const ManageUserPage = () => {
       setUpdatingUserId(null)
     }
   }
+  //  handle update role
+  const changeUserRole = async (selectedUser: ManageUser) => {
+    if (selectedUser.role === "Admin") return
 
+    try {
+      setUpdatingUserId(selectedUser.id)
+
+      const newRole = await handleUserRole(selectedUser.id, selectedUser.role)
+
+      setUser((previousUsers) =>
+        previousUsers.map((previousUser) =>
+          previousUser.id === selectedUser.id
+            ? { ...previousUser, role: newRole }
+            : previousUser
+        )
+      )
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Something went wrong")
+    } finally {
+      setUpdatingUserId(null)
+    }
+  }
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -491,14 +513,23 @@ const ManageUserPage = () => {
                           align="end"
                           className="border border-white/[0.08] bg-[#1e1e21] text-[#ededef] shadow-2xl"
                         >
-                          <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                            Manage Roles
-                          </DropdownMenuItem>
                          
-                          <DropdownMenuItem className="focus:bg-[#2a2a31] focus:text-white">
-                            {user.role === "Candidate"
-                              ? "Make Employer"
-                              : "Make Candidate"}
+
+                          <DropdownMenuItem
+                            disabled={
+                              updatingUserId === user.id ||
+                              user.role === "Admin"
+                            }
+                            onClick={() => changeUserRole(user)}
+                            className="focus:bg-[#2a2a31] focus:text-white"
+                          >
+                            {updatingUserId === user.id
+                              ? "Updating..."
+                              : user.role === "Candidate"
+                                ? "Make Employer"
+                                : user.role === "Employer"
+                                  ? "Make Candidate"
+                                  : "Admin"}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             disabled={updatingUserId === user.id}

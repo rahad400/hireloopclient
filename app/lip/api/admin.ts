@@ -58,3 +58,25 @@ export const unbanUser = async (userId: string) => {
 
   return data
 }
+
+// role change
+export const updateUserRole = async (
+  userId: string,
+  role: "candidate" | "employer"
+) => {
+  const res = await fetch(`${BASE_URL}/admin/users/${userId}/role`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ role }),
+  })
+  const data = await res.json()
+
+  if (!res.ok) {
+    throw new Error(data.error || "Could not update user role")
+  }
+
+  return data
+}

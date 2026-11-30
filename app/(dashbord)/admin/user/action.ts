@@ -1,5 +1,7 @@
-import { banUser, unbanUser } from "@/app/lip/api/admin"
+import { banUser, unbanUser, updateUserRole } from "@/app/lip/api/admin"
 type UserStatus = "Active" | "Suspended"
+type UserRole = "Candidate" | "Employer"
+
 export const handleUserStatus = async (
   userId: string,
   status: UserStatus
@@ -11,4 +13,15 @@ export const handleUserStatus = async (
 
   await unbanUser(userId)
   return "Active"
+}
+
+export const handleUserRole = async (
+  userId: string,
+  role: UserRole
+): Promise<UserRole> => {
+  const newRole = role === "Candidate" ? "employer" : "candidate"
+
+  await updateUserRole(userId, newRole)
+
+  return newRole === "employer" ? "Employer" : "Candidate"
 }
