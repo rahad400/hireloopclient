@@ -18,7 +18,7 @@ export default getUsersPremium;
 export const getUser = async () =>{
     const users = await auth.api.listUsers({
     query: { 
-        searchField: "name", // The field to search in, defaults to email. Can be `email` or `name`.
+
         sortBy: "name", // The field to sort by.
         sortDirection: "desc", // The direction to sort by.
         // The operator to use for the filter.

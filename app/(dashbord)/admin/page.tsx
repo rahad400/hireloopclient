@@ -1,4 +1,7 @@
+
+
 const AdminDashbordPage = () => {
+
   return (
     <div>
       <h2>Admin dashbord page</h2>

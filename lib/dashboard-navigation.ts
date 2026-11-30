@@ -104,7 +104,7 @@ export const dashboardRoles: Record<DashboardRole, DashboardRoleConfig> = {
     },
     items: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-      { label: "Users", href: "/admin/users", icon: Users },
+      { label: "Users", href: "/admin/user", icon: Users },
       { label: "Companies", href: "/admin/companies", icon: Building2 },
       { label: "Jobs", href: "/admin/jobs", icon: Briefcase },
       { label: "Payments", href: "/admin/payments", icon: Wallet },
