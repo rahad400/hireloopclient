@@ -1,2 +1,27 @@
 
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8000"
 
+export type AdminUser = {
+  id: string
+  name: string
+  email: string
+  role: string
+  image: string
+  createdAt: string
+  banned: boolean
+  banReason: string | null
+  banExpires: string | null
+}
+
+export const getAdminUser = async (): Promise<AdminUser[]> => {
+  const res = await fetch(`${BASE_URL}/admin/users`, {
+    method: "GET",
+    cache: "no-store",
+    credentials: "include",
+  })
+  if (!res.ok) {
+    throw new Error("Could not load user")
+  }
+
+  return res.json()
+}
