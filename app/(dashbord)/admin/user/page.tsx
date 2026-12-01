@@ -11,7 +11,6 @@ import {
   UserCheck,
   Users,
   UserX,
-  X,
 } from "lucide-react"
 import { useEffect, useState } from "react"
 
@@ -26,7 +25,6 @@ import { Input } from "@/components/ui/input"
 import {
   iconButtonClassName,
   panelClassName,
-  primaryButtonClassName,
   secondaryButtonClassName,
   tableCellClassName,
   tableHeadClassName,
@@ -35,7 +33,7 @@ import {
 } from "@/components/employer/manage-jobs/ts/manage-jobs-styles"
 import { cn } from "cn"
 import { getAdminUser } from "@/app/lip/api/admin"
-import { handleUserRole, handleUserStatus } from "./action"
+import { handleUserStatus } from "./action"
 
 type UserRole = "Candidate" | "Employer" | "Admin"
 type UserStatus = "Active" | "Suspended"
@@ -53,7 +51,6 @@ type ManageUser = {
 /** Static rows used only to display the Figma User Management design. */
 
 const roleOptions = ["All Roles", "Candidate", "Employer", "Admin"]
-const modalRoles: UserRole[] = ["Candidate", "Employer", "Admin"]
 const pageSize = 5
 
 /** First two initials for the avatar fallback. */
@@ -88,12 +85,11 @@ const ManageUserPage = () => {
   const [search, setSearch] = useState("")
   const [role, setRole] = useState("All Roles")
   const [page, setPage] = useState(1)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selectedRole, setSelectedRole] = useState<UserRole>("Candidate")
   const [user, setUser] = useState<ManageUser[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
+  const [now, setNow] = useState(0)
 
   const filteredUsers = user.filter((user) => {
     const text = `${user.name} ${user.email}`.toLowerCase()
@@ -127,33 +123,12 @@ const ManageUserPage = () => {
       setUpdatingUserId(null)
     }
   }
-  //  handle update role
-  const changeUserRole = async (selectedUser: ManageUser) => {
-    if (selectedUser.role === "Admin") return
-
-    try {
-      setUpdatingUserId(selectedUser.id)
-
-      const newRole = await handleUserRole(selectedUser.id, selectedUser.role)
-
-      setUser((previousUsers) =>
-        previousUsers.map((previousUser) =>
-          previousUser.id === selectedUser.id
-            ? { ...previousUser, role: newRole }
-            : previousUser
-        )
-      )
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Something went wrong")
-    } finally {
-      setUpdatingUserId(null)
-    }
-  }
   useEffect(() => {
     const fetchUser = async () => {
       try {
         setIsLoading(true)
         setError(null)
+        setNow(Date.now())
         const data = await getAdminUser()
         // console.log('getAdminUser data',data)
         const formattedUser: ManageUser[] = data.map((user) => ({
@@ -190,7 +165,6 @@ const ManageUserPage = () => {
   // totoal suspend user
   const suspendUser = user.filter((s) => s.status === "Suspended").length
   // New Signups (24h)
-  const now = Date.now()
   const last24Hours = now - 24 * 60 * 60 * 1000
   const newSign = user.filter((item) => {
     const createdAt = new Date(item.createdAt).getTime()
@@ -225,11 +199,26 @@ const ManageUserPage = () => {
   ]
 
   if (isLoading) {
-    return <p>Loading users...</p>
+    return (
+      <main className="-mx-2 w-full min-w-0 max-w-[1400px] py-6 sm:mx-auto sm:px-6">
+        <div className={cn(panelClassName, "px-5 py-10 text-center text-[13px] text-[#a0a0ab]")}>
+          Loading users...
+        </div>
+      </main>
+    )
   }
 
   if (error) {
-    return <p>{error}</p>
+    return (
+      <main className="-mx-2 w-full min-w-0 max-w-[1400px] py-6 sm:mx-auto sm:px-6">
+        <p
+          role="alert"
+          className="rounded-lg border border-[#f97066]/25 bg-[#f97066]/10 px-4 py-3 text-[13px] text-[#ff9b93]"
+        >
+          {error}
+        </p>
+      </main>
+    )
   }
   const pageCount = Math.max(1, Math.ceil(filteredUsers.length / pageSize))
   const currentPage = Math.min(page, pageCount)
@@ -249,6 +238,8 @@ const ManageUserPage = () => {
   // handle CSV dawload
 
   function handleExport() {
+    if (filteredUsers.length === 0) return
+
     const csvData = filteredUsers.map((csv) => ({
       name: csv.name,
       email: csv.email,
@@ -271,55 +262,39 @@ const ManageUserPage = () => {
     document.body.removeChild(link)
 
     URL.revokeObjectURL(url)
-
-    if (user.length === 0) {
-      return
-    }
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1400px]">
-      <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <h1 className="text-[26px] leading-8 font-semibold tracking-tight text-[#ededef] sm:text-[28px]">
+    <main className="-mx-2 w-full min-w-0 max-w-[1400px] py-6 sm:mx-auto sm:px-6">
+      <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+        <header className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[22px] leading-7 font-semibold tracking-tight text-[#ededef] sm:text-[28px] sm:leading-9">
               User Management
             </h1>
-            <p className="mt-1.5 text-[13px] leading-5 text-[#a0a0ab]">
+            <p className="mt-1.5 text-[12px] leading-5 text-[#a0a0ab] sm:text-[13px]">
               Review, filter, and manage platform access for all users.
             </p>
           </div>
           {/* Export List dawnload buttom  */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={() => handleExport()}
               className={cn(
                 secondaryButtonClassName,
-                "inline-flex h-10 items-center justify-center"
+                "inline-flex h-10 w-full items-center justify-center sm:w-auto"
               )}
             >
               <Download aria-hidden="true" className="size-4" />
               Export List
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className={cn(
-                primaryButtonClassName,
-                "inline-flex h-10 items-center justify-center"
-              )}
-            >
-              <ShieldCheck aria-hidden="true" className="size-4" />
-              Manage Roles
             </button>
           </div>
         </header>
 
         <section
           aria-label="User summary"
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
         >
           {stats.map((stat) => {
             const Icon = stat.icon
@@ -327,17 +302,17 @@ const ManageUserPage = () => {
             return (
               <article
                 key={stat.label}
-                className="rounded-xl border border-white/[0.06] bg-[#141418] px-5 py-4"
+                className="min-w-0 rounded-xl border border-white/[0.06] bg-[#141418] px-4 py-3.5 sm:px-5 sm:py-4"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[12px] leading-5 text-[#a0a0ab]">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <p className="truncate text-[11px] leading-5 text-[#a0a0ab] sm:text-[12px]">
                     {stat.label}
                   </p>
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-brand/10 text-brand-strong">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-strong sm:size-8">
                     <Icon aria-hidden="true" className="size-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-[24px] leading-8 font-semibold text-[#ededef]">
+                <p className="mt-1.5 text-[22px] leading-7 font-semibold text-[#ededef] sm:mt-2 sm:text-[24px] sm:leading-8">
                   {stat.value}
                 </p>
                 <p
@@ -353,8 +328,8 @@ const ManageUserPage = () => {
           })}
         </section>
 
-        <section className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-[#141418] p-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-[320px]">
+        <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/[0.06] bg-[#141418] p-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative min-w-0 w-full lg:max-w-[320px]">
             <label htmlFor="user-search" className="sr-only">
               Search users
             </label>
@@ -373,7 +348,7 @@ const ManageUserPage = () => {
             />
           </div>
 
-          <div className="relative w-full sm:w-[180px] sm:shrink-0">
+          <div className="relative min-w-0 w-full sm:w-[180px] sm:shrink-0">
             <label htmlFor="user-role" className="sr-only">
               Filter by role
             </label>
@@ -402,7 +377,7 @@ const ManageUserPage = () => {
           </p>
         </section>
 
-        <div className={cn(panelClassName, "overflow-x-auto")}>
+        <div className="w-full min-w-0 overflow-x-auto rounded-xl border border-white/[0.07] bg-[#0c0c0f]">
           <table className="w-full min-w-[860px] text-[13px]">
             <thead className="bg-[#1a1a1f]">
               <tr className="h-11 border-white/[0.06] hover:bg-[#1a1a1f]">
@@ -513,24 +488,6 @@ const ManageUserPage = () => {
                           align="end"
                           className="border border-white/[0.08] bg-[#1e1e21] text-[#ededef] shadow-2xl"
                         >
-                         
-
-                          <DropdownMenuItem
-                            disabled={
-                              updatingUserId === user.id ||
-                              user.role === "Admin"
-                            }
-                            onClick={() => changeUserRole(user)}
-                            className="focus:bg-[#2a2a31] focus:text-white"
-                          >
-                            {updatingUserId === user.id
-                              ? "Updating..."
-                              : user.role === "Candidate"
-                                ? "Make Employer"
-                                : user.role === "Employer"
-                                  ? "Make Candidate"
-                                  : "Admin"}
-                          </DropdownMenuItem>
                           <DropdownMenuItem
                             disabled={updatingUserId === user.id}
 
@@ -554,20 +511,20 @@ const ManageUserPage = () => {
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#1a1a1f] px-6 py-4">
-          <p className="text-[12px] text-[#a0a0ab]">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-[#1a1a1f] px-3 py-3 sm:gap-3 sm:px-6 sm:py-4">
+          <p className="text-[11px] text-[#a0a0ab] sm:text-[12px]">
             Showing {start + 1}-
             {Math.min(start + pageSize, filteredUsers.length)} of{" "}
             {filteredUsers.length} users
           </p>
 
-          <nav aria-label="User pages" className="flex items-center gap-1.5">
+          <nav aria-label="User pages" className="flex min-w-0 items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               aria-label="Previous page"
               disabled={currentPage === 1}
               onClick={() => setPage(currentPage - 1)}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:size-8"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
             </button>
@@ -580,10 +537,10 @@ const ManageUserPage = () => {
                 aria-current={number === currentPage ? "page" : undefined}
                 onClick={() => setPage(number)}
                 className={cn(
-                  "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[12px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none",
+                  "size-7 cursor-pointer items-center justify-center rounded-lg text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none sm:size-8 sm:text-[12px]",
                   number === currentPage
-                    ? "bg-[#fafafa] text-[#0b0b0c]"
-                    : "text-[#a0a0ab] hover:bg-white/[0.06]"
+                    ? "inline-flex bg-[#fafafa] text-[#0b0b0c]"
+                    : "hidden text-[#a0a0ab] hover:bg-white/[0.06] sm:inline-flex"
                 )}
               >
                 {number}
@@ -595,7 +552,7 @@ const ManageUserPage = () => {
               aria-label="Next page"
               disabled={currentPage === pageCount}
               onClick={() => setPage(currentPage + 1)}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg border border-white/[0.06] text-[#a0a0ab] transition-colors hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:size-8"
             >
               <ChevronRight aria-hidden="true" className="size-4" />
             </button>
@@ -603,87 +560,6 @@ const ManageUserPage = () => {
         </div>
       </div>
 
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Manage Roles"
-            className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#17171a] p-6 shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-[18px] font-semibold text-[#ededef]">
-                  Manage Roles
-                </h2>
-                <p className="mt-1 text-[12px] leading-5 text-[#a0a0ab]">
-                  Choose a role to preview the assignment UI.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                aria-label="Close dialog"
-                onClick={() => setIsModalOpen(false)}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-[#a0a0ab] transition-colors hover:bg-white/[0.06] hover:text-white"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-
-            <div className="mt-5 flex flex-col gap-2">
-              {modalRoles.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setSelectedRole(option)}
-                  className={cn(
-                    "flex h-11 cursor-pointer items-center justify-between rounded-xl border px-4 text-[13px] transition-colors",
-                    selectedRole === option
-                      ? "border-brand/60 bg-brand/10 text-[#ededef]"
-                      : "border-white/[0.07] bg-white/[0.02] text-[#a0a0ab] hover:bg-white/[0.06]"
-                  )}
-                >
-                  {option}
-                  {selectedRole === option && (
-                    <ShieldCheck
-                      aria-hidden="true"
-                      className="size-4 text-brand-strong"
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className={cn(
-                  secondaryButtonClassName,
-                  "inline-flex h-10 items-center justify-center"
-                )}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className={cn(
-                  primaryButtonClassName,
-                  "inline-flex h-10 items-center justify-center"
-                )}
-              >
-                Save Changes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   )
 }
