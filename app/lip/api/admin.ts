@@ -38,7 +38,7 @@ export const banUser = async (userId: string, banReason: string) => {
   const data = await res.json()
 
   if (!res.ok) {
-    throw new Error(data.error || "Could not ban user")
+    throw new Error(data.error || "Could not suspend user")
   }
 
   return data
