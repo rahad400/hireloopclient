@@ -28,6 +28,7 @@ export function HireloopLogo({
         width={154}
         height={44}
         priority={priority}
+        loading="eager"
         className="h-9 w-auto sm:h-10"
       />
     </Link>
