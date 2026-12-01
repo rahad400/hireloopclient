@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +42,7 @@ type ManageUser = {
   id: string
   name: string
   email: string
+  image: string
   role: UserRole
   status: UserStatus
   joined: string
@@ -109,7 +110,7 @@ const ManageUserPage = () => {
         selectedUser.id,
         selectedUser.status
       )
-      console.log(newStatus)
+      // console.log(newStatus)
       setUser((previousUsers) =>
         previousUsers.map((previousUser) =>
           previousUser.id === selectedUser.id
@@ -135,6 +136,7 @@ const ManageUserPage = () => {
           id: user.id,
           name: user.name,
           email: user.email,
+          image: user.image ?? "",
           role:
             user.role === "candidate"
               ? "Candidate"
@@ -200,8 +202,13 @@ const ManageUserPage = () => {
 
   if (isLoading) {
     return (
-      <main className="-mx-2 w-full min-w-0 max-w-[1400px] py-6 sm:mx-auto sm:px-6">
-        <div className={cn(panelClassName, "px-5 py-10 text-center text-[13px] text-[#a0a0ab]")}>
+      <main className="-mx-2 w-full max-w-[1400px] min-w-0 py-6 sm:mx-auto sm:px-6">
+        <div
+          className={cn(
+            panelClassName,
+            "px-5 py-10 text-center text-[13px] text-[#a0a0ab]"
+          )}
+        >
           Loading users...
         </div>
       </main>
@@ -210,7 +217,7 @@ const ManageUserPage = () => {
 
   if (error) {
     return (
-      <main className="-mx-2 w-full min-w-0 max-w-[1400px] py-6 sm:mx-auto sm:px-6">
+      <main className="-mx-2 w-full max-w-[1400px] min-w-0 py-6 sm:mx-auto sm:px-6">
         <p
           role="alert"
           className="rounded-lg border border-[#f97066]/25 bg-[#f97066]/10 px-4 py-3 text-[13px] text-[#ff9b93]"
@@ -247,16 +254,31 @@ const ManageUserPage = () => {
       status: csv.status,
       Joined: csv.joined,
     }))
-    const headers = Object.keys(csvData[0]).join(",")
-    const rows = csvData.map((item) => Object.values(item).join(","))
+
+    const escapeCSV = (value: string) => {
+      return `"${value.replace(/"/g, '""')}"`
+    }
+
+    const headers = Object.keys(csvData[0]).map(escapeCSV).join(",")
+
+    const rows = csvData.map((item) =>
+      Object.values(item)
+        .map((value) => escapeCSV(String(value)))
+        .join(",")
+    )
+
     const csvContent = [headers, ...rows].join("\n")
-    const blob = new Blob([csvContent], {
+
+    const blob = new Blob(["\uFEFF", csvContent], {
       type: "text/csv;charset=utf-8;",
     })
+
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
+
     link.href = url
     link.download = "admin-users.csv"
+
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -265,7 +287,7 @@ const ManageUserPage = () => {
   }
 
   return (
-    <main className="-mx-2 w-full min-w-0 max-w-[1400px] py-6 sm:mx-auto sm:px-6">
+    <main className="-mx-2 w-full max-w-[1400px] min-w-0 py-6 sm:mx-auto sm:px-6">
       <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
         <header className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
@@ -329,7 +351,7 @@ const ManageUserPage = () => {
         </section>
 
         <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/[0.06] bg-[#141418] p-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative min-w-0 w-full lg:max-w-[320px]">
+          <div className="relative w-full min-w-0 lg:max-w-[320px]">
             <label htmlFor="user-search" className="sr-only">
               Search users
             </label>
@@ -348,7 +370,7 @@ const ManageUserPage = () => {
             />
           </div>
 
-          <div className="relative min-w-0 w-full sm:w-[180px] sm:shrink-0">
+          <div className="relative w-full min-w-0 sm:w-[180px] sm:shrink-0">
             <label htmlFor="user-role" className="sr-only">
               Filter by role
             </label>
@@ -418,6 +440,10 @@ const ManageUserPage = () => {
                     <td className={tableCellClassName}>
                       <div className="flex min-w-0 items-center gap-3">
                         <Avatar className="size-9 shrink-0">
+                          <AvatarImage
+                            src={user.image || "/profile.jpg"}
+                            alt={user.name}
+                          />
                           <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
                             {initialsOf(user.name)}
                           </AvatarFallback>
@@ -518,7 +544,10 @@ const ManageUserPage = () => {
             {filteredUsers.length} users
           </p>
 
-          <nav aria-label="User pages" className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+          <nav
+            aria-label="User pages"
+            className="flex min-w-0 items-center gap-1 sm:gap-1.5"
+          >
             <button
               type="button"
               aria-label="Previous page"
@@ -559,7 +588,6 @@ const ManageUserPage = () => {
           </nav>
         </div>
       </div>
-
     </main>
   )
 }
